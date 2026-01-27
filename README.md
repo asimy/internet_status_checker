@@ -17,25 +17,39 @@ A macOS menu bar application that monitors internet connectivity and speed with 
 ## Requirements
 
 - macOS 10.10 or later
-- Python 3.10+
+- Python 3.10+ (for development only; not needed for .app bundle)
 
 ## Installation
 
-1. Clone the repository:
+### Option 1: Download the App (Recommended for Users)
+
+1. Download the latest `Internet Status Checker.app` from the [Releases](https://github.com/asimy/internet_status_checker/releases) page
+2. Move it to your Applications folder
+3. Double-click to run
+
+On first launch, macOS may block the app. Right-click the app and select "Open" to bypass Gatekeeper.
+
+### Option 2: Run from Source (For Developers)
+
+This project uses [uv](https://docs.astral.sh/uv/) for dependency management.
+
+1. Install uv (if not already installed):
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+2. Clone the repository:
    ```bash
    git clone https://github.com/asimy/internet_status_checker.git
    cd internet_status_checker
    ```
 
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
 3. Run the application:
    ```bash
-   python main.py
+   uv run main.py
    ```
+
+   This automatically creates a virtual environment and installs dependencies on first run.
 
 ## Configuration
 
@@ -78,13 +92,15 @@ Once running, the app appears in your menu bar. Click the icon to see:
 
 ## Running at Login
 
-To start the app automatically when you log in:
+### For the .app Bundle
 
-1. Open **System Preferences** > **Users & Groups**
-2. Select your user and click **Login Items**
-3. Click **+** and navigate to the app or create a wrapper script
+1. Open **System Settings** > **General** > **Login Items**
+2. Click **+** under "Open at Login"
+3. Select `Internet Status Checker.app` from your Applications folder
 
-Alternatively, create a Launch Agent. Save this as `~/Library/LaunchAgents/com.asimy.internetstatuschecker.plist`:
+### For Development (uv)
+
+Create a Launch Agent. Save this as `~/Library/LaunchAgents/com.asimy.internetstatuschecker.plist`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -95,20 +111,60 @@ Alternatively, create a Launch Agent. Save this as `~/Library/LaunchAgents/com.a
     <string>com.asimy.internetstatuschecker</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/usr/bin/python3</string>
-        <string>/path/to/internet_status_checker/main.py</string>
+        <string>/Users/YOUR_USERNAME/.local/bin/uv</string>
+        <string>run</string>
+        <string>--project</string>
+        <string>/path/to/internet_status_checker</string>
+        <string>main.py</string>
     </array>
     <key>RunAtLoad</key>
     <true/>
-    <key>KeepAlive</key>
-    <false/>
+    <key>WorkingDirectory</key>
+    <string>/path/to/internet_status_checker</string>
+    <key>StandardOutPath</key>
+    <string>/tmp/internetstatuschecker.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/internetstatuschecker.err</string>
 </dict>
 </plist>
 ```
 
-Then load it:
+Replace `/Users/YOUR_USERNAME` and `/path/to/internet_status_checker` with your actual paths, then load it:
+
 ```bash
-launchctl load ~/Library/LaunchAgents/com.asimy.internetstatuschecker.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.asimy.internetstatuschecker.plist
+```
+
+## Building the App Bundle
+
+To build a standalone `.app` bundle for distribution:
+
+```bash
+# Install build dependencies
+uv sync
+
+# Build the app
+uv run pyinstaller InternetStatusChecker.spec --noconfirm
+
+# The app will be in dist/Internet Status Checker.app
+```
+
+The resulting app is about 26MB and includes all dependencies. You can copy it to `/Applications` or distribute it as a zip file.
+
+## Development
+
+```bash
+# Install dependencies (including dev tools)
+uv sync
+
+# Run the app
+uv run main.py
+
+# Lint
+uv run ruff check .
+
+# Format
+uv run ruff format .
 ```
 
 ## License

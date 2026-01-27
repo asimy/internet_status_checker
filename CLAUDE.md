@@ -10,14 +10,17 @@ A macOS menu bar application that monitors internet connectivity and speed. Uses
 
 ```bash
 # Install dependencies
-pip install -r requirements.txt
+uv sync
 
 # Run the application
-python main.py
+uv run main.py
 
 # Lint and format
-ruff check .
-ruff format .
+uv run ruff check .
+uv run ruff format .
+
+# Build standalone .app bundle
+uv run pyinstaller InternetStatusChecker.spec --noconfirm
 ```
 
 ## Architecture
@@ -42,3 +45,8 @@ The application follows a simple modular design with four components:
 - `rumps` - macOS menu bar framework (status bar, notifications)
 - `requests` - HTTP for speed testing
 - `pyyaml` - Configuration file parsing
+
+## Build Files
+
+- **pyproject.toml** - Project metadata, dependencies, and uv configuration
+- **InternetStatusChecker.spec** - PyInstaller configuration for building standalone .app bundle
