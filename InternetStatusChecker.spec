@@ -68,11 +68,11 @@ app = BUNDLE(
     coll,
     name="Internet Status Checker.app",
     icon=None,
-    bundle_identifier="com.asimy.internetstatuschecker",
+    bundle_identifier="net.koansolutions.internetstatuschecker",
     info_plist={
         "CFBundleName": "Internet Status Checker",
         "CFBundleDisplayName": "Internet Status Checker",
-        "CFBundleIdentifier": "com.asimy.internetstatuschecker",
+        "CFBundleIdentifier": "net.koansolutions.internetstatuschecker",
         "CFBundleVersion": "1.0.0",
         "CFBundleShortVersionString": "1.0.0",
         "LSUIElement": True,  # Hide from Dock (menu bar app)

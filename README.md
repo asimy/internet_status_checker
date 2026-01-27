@@ -100,7 +100,7 @@ Once running, the app appears in your menu bar. Click the icon to see:
 
 ### For Development (uv)
 
-Create a Launch Agent. Save this as `~/Library/LaunchAgents/com.asimy.internetstatuschecker.plist`:
+Create a Launch Agent. Save this as `~/Library/LaunchAgents/net.koansolutions.internetstatuschecker.plist`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -108,7 +108,7 @@ Create a Launch Agent. Save this as `~/Library/LaunchAgents/com.asimy.internetst
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>com.asimy.internetstatuschecker</string>
+    <string>net.koansolutions.internetstatuschecker</string>
     <key>ProgramArguments</key>
     <array>
         <string>/Users/YOUR_USERNAME/.local/bin/uv</string>
@@ -132,7 +132,7 @@ Create a Launch Agent. Save this as `~/Library/LaunchAgents/com.asimy.internetst
 Replace `/Users/YOUR_USERNAME` and `/path/to/internet_status_checker` with your actual paths, then load it:
 
 ```bash
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.asimy.internetstatuschecker.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/net.koansolutions.internetstatuschecker.plist
 ```
 
 ## Building the App Bundle
