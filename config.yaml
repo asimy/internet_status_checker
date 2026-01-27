@@ -1,0 +1,13 @@
+# Internet Status Checker Configuration
+# Copy to ~/.config/internet_status_checker/config.yaml to customize
+
+check_interval_seconds: 300
+speed_threshold_mbps: 10
+latency_threshold_ms: 100
+
+test_hosts:
+  - 8.8.8.8
+  - 1.1.1.1
+
+# Cloudflare's speed test endpoint (1MB file)
+test_file_url: "https://speed.cloudflare.com/__down?bytes=1000000"
