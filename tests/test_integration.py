@@ -22,7 +22,7 @@ class TestCheckOrchestrator:
         )
 
     @patch("orchestrator.run_check")
-    @patch("orchestrator.rumps.notification")
+    @patch("notifier.rumps.notification")
     def test_records_check_to_db(
         self, mock_notify: MagicMock, mock_run: MagicMock, tmp_db_path: Path
     ) -> None:
@@ -39,7 +39,7 @@ class TestCheckOrchestrator:
         orch.close()
 
     @patch("orchestrator.run_check")
-    @patch("orchestrator.rumps.notification")
+    @patch("notifier.rumps.notification")
     def test_records_site_checks_to_db(
         self, mock_notify: MagicMock, mock_run: MagicMock, tmp_db_path: Path
     ) -> None:
@@ -60,7 +60,7 @@ class TestCheckOrchestrator:
         orch.close()
 
     @patch("orchestrator.run_check")
-    @patch("orchestrator.rumps.notification")
+    @patch("notifier.rumps.notification")
     def test_determines_status_ok(
         self, mock_notify: MagicMock, mock_run: MagicMock, tmp_db_path: Path
     ) -> None:
@@ -76,7 +76,7 @@ class TestCheckOrchestrator:
         orch.close()
 
     @patch("orchestrator.run_check")
-    @patch("orchestrator.rumps.notification")
+    @patch("notifier.rumps.notification")
     def test_determines_status_degraded(
         self, mock_notify: MagicMock, mock_run: MagicMock, tmp_db_path: Path
     ) -> None:
@@ -92,7 +92,7 @@ class TestCheckOrchestrator:
         orch.close()
 
     @patch("orchestrator.run_check")
-    @patch("orchestrator.rumps.notification")
+    @patch("notifier.rumps.notification")
     def test_determines_status_down(
         self, mock_notify: MagicMock, mock_run: MagicMock, tmp_db_path: Path
     ) -> None:
@@ -105,7 +105,7 @@ class TestCheckOrchestrator:
         orch.close()
 
     @patch("orchestrator.run_check")
-    @patch("orchestrator.rumps.notification")
+    @patch("notifier.rumps.notification")
     def test_returns_check_result(
         self, mock_notify: MagicMock, mock_run: MagicMock, tmp_db_path: Path
     ) -> None:
@@ -121,7 +121,7 @@ class TestCheckOrchestrator:
         orch.close()
 
     @patch("orchestrator.run_check")
-    @patch("orchestrator.rumps.notification")
+    @patch("notifier.rumps.notification")
     def test_updates_baselines_periodically(
         self, mock_notify: MagicMock, mock_run: MagicMock, tmp_db_path: Path
     ) -> None:
