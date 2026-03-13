@@ -3,10 +3,8 @@
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from baseline import BaselineAnalyzer
 from checker import CheckResult, SiteCheckResult
 from config import Config
-from history import HistoryDB
 from orchestrator import CheckOrchestrator
 
 
@@ -28,8 +26,11 @@ class TestCheckOrchestrator:
     ) -> None:
         config = self._make_config(tmp_db_path)
         mock_run.return_value = CheckResult(
-            connected=True, latency_ms=25.0, speed_mbps=50.0,
-            packet_loss_pct=0.0, dns_resolution_ms=12.0,
+            connected=True,
+            latency_ms=25.0,
+            speed_mbps=50.0,
+            packet_loss_pct=0.0,
+            dns_resolution_ms=12.0,
         )
         orch = CheckOrchestrator(config)
         orch.perform_check()
@@ -45,12 +46,19 @@ class TestCheckOrchestrator:
     ) -> None:
         config = self._make_config(tmp_db_path)
         mock_run.return_value = CheckResult(
-            connected=True, latency_ms=25.0, speed_mbps=50.0,
-            packet_loss_pct=0.0, dns_resolution_ms=12.0,
-            site_results=[SiteCheckResult(
-                url="https://example.com", response_time_ms=150.0,
-                status_code=200, dns_time_ms=10.0,
-            )],
+            connected=True,
+            latency_ms=25.0,
+            speed_mbps=50.0,
+            packet_loss_pct=0.0,
+            dns_resolution_ms=12.0,
+            site_results=[
+                SiteCheckResult(
+                    url="https://example.com",
+                    response_time_ms=150.0,
+                    status_code=200,
+                    dns_time_ms=10.0,
+                )
+            ],
         )
         orch = CheckOrchestrator(config)
         orch.perform_check()
@@ -66,11 +74,14 @@ class TestCheckOrchestrator:
     ) -> None:
         config = self._make_config(tmp_db_path)
         mock_run.return_value = CheckResult(
-            connected=True, latency_ms=25.0, speed_mbps=50.0,
-            packet_loss_pct=0.0, dns_resolution_ms=12.0,
+            connected=True,
+            latency_ms=25.0,
+            speed_mbps=50.0,
+            packet_loss_pct=0.0,
+            dns_resolution_ms=12.0,
         )
         orch = CheckOrchestrator(config)
-        result = orch.perform_check()
+        orch.perform_check()
         checks = orch.db.get_recent_checks(limit=1)
         assert checks[0]["status"] == "ok"
         orch.close()
@@ -82,8 +93,11 @@ class TestCheckOrchestrator:
     ) -> None:
         config = self._make_config(tmp_db_path)
         mock_run.return_value = CheckResult(
-            connected=True, latency_ms=25.0, speed_mbps=3.0,  # below threshold
-            packet_loss_pct=0.0, dns_resolution_ms=12.0,
+            connected=True,
+            latency_ms=25.0,
+            speed_mbps=3.0,  # below threshold
+            packet_loss_pct=0.0,
+            dns_resolution_ms=12.0,
         )
         orch = CheckOrchestrator(config)
         orch.perform_check()
@@ -111,8 +125,11 @@ class TestCheckOrchestrator:
     ) -> None:
         config = self._make_config(tmp_db_path)
         expected = CheckResult(
-            connected=True, latency_ms=25.0, speed_mbps=50.0,
-            packet_loss_pct=0.0, dns_resolution_ms=12.0,
+            connected=True,
+            latency_ms=25.0,
+            speed_mbps=50.0,
+            packet_loss_pct=0.0,
+            dns_resolution_ms=12.0,
         )
         mock_run.return_value = expected
         orch = CheckOrchestrator(config)
@@ -128,12 +145,19 @@ class TestCheckOrchestrator:
         config = self._make_config(tmp_db_path)
         config.baseline_min_samples = 3
         mock_run.return_value = CheckResult(
-            connected=True, latency_ms=25.0, speed_mbps=50.0,
-            packet_loss_pct=0.0, dns_resolution_ms=12.0,
-            site_results=[SiteCheckResult(
-                url="https://example.com", response_time_ms=100.0,
-                status_code=200, dns_time_ms=10.0,
-            )],
+            connected=True,
+            latency_ms=25.0,
+            speed_mbps=50.0,
+            packet_loss_pct=0.0,
+            dns_resolution_ms=12.0,
+            site_results=[
+                SiteCheckResult(
+                    url="https://example.com",
+                    response_time_ms=100.0,
+                    status_code=200,
+                    dns_time_ms=10.0,
+                )
+            ],
         )
         orch = CheckOrchestrator(config)
         # After enough checks, baseline should be computed

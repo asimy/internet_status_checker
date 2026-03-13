@@ -3,8 +3,6 @@
 import sqlite3
 from pathlib import Path
 
-import pytest
-
 from history import HistoryDB
 
 
@@ -19,9 +17,7 @@ class TestHistoryDBInit:
     def test_creates_checks_table(self, tmp_db_path: Path) -> None:
         db = HistoryDB(tmp_db_path)
         conn = sqlite3.connect(tmp_db_path)
-        cursor = conn.execute(
-            "SELECT name FROM sqlite_master WHERE type='table' AND name='checks'"
-        )
+        cursor = conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='checks'")
         assert cursor.fetchone() is not None
         conn.close()
         db.close()
@@ -144,7 +140,10 @@ class TestRecordCheck:
             status="down",
         )
         conn = sqlite3.connect(tmp_db_path)
-        cursor = conn.execute("SELECT connected, latency_ms, speed_mbps FROM checks WHERE id=?", (check_id,))
+        cursor = conn.execute(
+            "SELECT connected, latency_ms, speed_mbps FROM checks WHERE id=?",
+            (check_id,),
+        )
         row = cursor.fetchone()
         assert row == (0, None, None)
         conn.close()
@@ -174,8 +173,12 @@ class TestRecordSiteCheck:
     def test_record_site_check(self, tmp_db_path: Path) -> None:
         db = HistoryDB(tmp_db_path)
         check_id = db.record_check(
-            connected=True, latency_ms=25.0, speed_mbps=50.0,
-            packet_loss_pct=0.0, dns_resolution_ms=12.0, status="ok",
+            connected=True,
+            latency_ms=25.0,
+            speed_mbps=50.0,
+            packet_loss_pct=0.0,
+            dns_resolution_ms=12.0,
+            status="ok",
         )
         db.record_site_check(
             check_id=check_id,
@@ -197,8 +200,12 @@ class TestRecordSiteCheck:
     def test_record_site_check_with_error(self, tmp_db_path: Path) -> None:
         db = HistoryDB(tmp_db_path)
         check_id = db.record_check(
-            connected=True, latency_ms=25.0, speed_mbps=50.0,
-            packet_loss_pct=0.0, dns_resolution_ms=12.0, status="ok",
+            connected=True,
+            latency_ms=25.0,
+            speed_mbps=50.0,
+            packet_loss_pct=0.0,
+            dns_resolution_ms=12.0,
+            status="ok",
         )
         db.record_site_check(
             check_id=check_id,
@@ -209,7 +216,9 @@ class TestRecordSiteCheck:
             error="Connection timed out",
         )
         conn = sqlite3.connect(tmp_db_path)
-        cursor = conn.execute("SELECT error FROM site_checks WHERE url=?", ("https://down.example.com",))
+        cursor = conn.execute(
+            "SELECT error FROM site_checks WHERE url=?", ("https://down.example.com",)
+        )
         row = cursor.fetchone()
         assert row[0] == "Connection timed out"
         conn.close()
@@ -243,10 +252,16 @@ class TestGetSiteBaseline:
     def test_update_baseline_overwrites(self, tmp_db_path: Path) -> None:
         db = HistoryDB(tmp_db_path)
         db.update_site_baseline(
-            url="https://example.com", mean_ms=100.0, stddev_ms=10.0, sample_count=20,
+            url="https://example.com",
+            mean_ms=100.0,
+            stddev_ms=10.0,
+            sample_count=20,
         )
         db.update_site_baseline(
-            url="https://example.com", mean_ms=110.0, stddev_ms=12.0, sample_count=40,
+            url="https://example.com",
+            mean_ms=110.0,
+            stddev_ms=12.0,
+            sample_count=40,
         )
         baseline = db.get_site_baseline("https://example.com")
         assert baseline["mean_ms"] == 110.0
@@ -266,12 +281,20 @@ class TestGetRecentSiteChecks:
     def test_get_recent_site_checks_returns_data(self, tmp_db_path: Path) -> None:
         db = HistoryDB(tmp_db_path)
         check_id = db.record_check(
-            connected=True, latency_ms=25.0, speed_mbps=50.0,
-            packet_loss_pct=0.0, dns_resolution_ms=12.0, status="ok",
+            connected=True,
+            latency_ms=25.0,
+            speed_mbps=50.0,
+            packet_loss_pct=0.0,
+            dns_resolution_ms=12.0,
+            status="ok",
         )
         db.record_site_check(
-            check_id=check_id, url="https://example.com",
-            response_time_ms=150.0, status_code=200, dns_time_ms=10.0, error=None,
+            check_id=check_id,
+            url="https://example.com",
+            response_time_ms=150.0,
+            status_code=200,
+            dns_time_ms=10.0,
+            error=None,
         )
         results = db.get_recent_site_checks("https://example.com", limit=10)
         assert len(results) == 1
@@ -282,12 +305,20 @@ class TestGetRecentSiteChecks:
         db = HistoryDB(tmp_db_path)
         for i in range(5):
             check_id = db.record_check(
-                connected=True, latency_ms=25.0, speed_mbps=50.0,
-                packet_loss_pct=0.0, dns_resolution_ms=12.0, status="ok",
+                connected=True,
+                latency_ms=25.0,
+                speed_mbps=50.0,
+                packet_loss_pct=0.0,
+                dns_resolution_ms=12.0,
+                status="ok",
             )
             db.record_site_check(
-                check_id=check_id, url="https://example.com",
-                response_time_ms=100.0 + i, status_code=200, dns_time_ms=10.0, error=None,
+                check_id=check_id,
+                url="https://example.com",
+                response_time_ms=100.0 + i,
+                status_code=200,
+                dns_time_ms=10.0,
+                error=None,
             )
         results = db.get_recent_site_checks("https://example.com", limit=3)
         assert len(results) == 3
@@ -297,12 +328,20 @@ class TestGetRecentSiteChecks:
         db = HistoryDB(tmp_db_path)
         for i in range(3):
             check_id = db.record_check(
-                connected=True, latency_ms=25.0, speed_mbps=50.0,
-                packet_loss_pct=0.0, dns_resolution_ms=12.0, status="ok",
+                connected=True,
+                latency_ms=25.0,
+                speed_mbps=50.0,
+                packet_loss_pct=0.0,
+                dns_resolution_ms=12.0,
+                status="ok",
             )
             db.record_site_check(
-                check_id=check_id, url="https://example.com",
-                response_time_ms=100.0 + i, status_code=200, dns_time_ms=10.0, error=None,
+                check_id=check_id,
+                url="https://example.com",
+                response_time_ms=100.0 + i,
+                status_code=200,
+                dns_time_ms=10.0,
+                error=None,
             )
         results = db.get_recent_site_checks("https://example.com", limit=3)
         # Most recent (102.0) should be first
@@ -322,8 +361,12 @@ class TestGetRecentChecks:
     def test_get_recent_checks_returns_data(self, tmp_db_path: Path) -> None:
         db = HistoryDB(tmp_db_path)
         db.record_check(
-            connected=True, latency_ms=25.0, speed_mbps=50.0,
-            packet_loss_pct=0.0, dns_resolution_ms=12.0, status="ok",
+            connected=True,
+            latency_ms=25.0,
+            speed_mbps=50.0,
+            packet_loss_pct=0.0,
+            dns_resolution_ms=12.0,
+            status="ok",
         )
         results = db.get_recent_checks(limit=10)
         assert len(results) == 1

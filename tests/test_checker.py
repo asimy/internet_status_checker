@@ -9,7 +9,6 @@ from checker import (
     measure_dns_resolution,
     ping_host_extended,
 )
-from config import Config
 
 
 class TestSiteCheckResult:
@@ -96,9 +95,7 @@ class TestMeasureDnsResolution:
 
     @patch("checker.socket.getaddrinfo")
     def test_returns_time_on_success(self, mock_getaddrinfo: MagicMock) -> None:
-        mock_getaddrinfo.return_value = [
-            (2, 1, 6, "", ("93.184.216.34", 443))
-        ]
+        mock_getaddrinfo.return_value = [(2, 1, 6, "", ("93.184.216.34", 443))]
         result = measure_dns_resolution("example.com")
         assert result is not None
         assert isinstance(result, float)

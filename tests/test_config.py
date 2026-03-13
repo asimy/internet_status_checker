@@ -36,12 +36,16 @@ class TestConfigLoad:
 
     def test_load_watch_sites(self, tmp_path: Path) -> None:
         config_file = tmp_path / "config.yaml"
-        config_file.write_text(yaml.dump({
-            "watch_sites": [
-                "https://example.com",
-                "https://github.com",
-            ],
-        }))
+        config_file.write_text(
+            yaml.dump(
+                {
+                    "watch_sites": [
+                        "https://example.com",
+                        "https://github.com",
+                    ],
+                }
+            )
+        )
         config = Config.load(config_file)
         assert config.watch_sites == ["https://example.com", "https://github.com"]
 
@@ -65,10 +69,14 @@ class TestConfigLoad:
 
     def test_load_preserves_existing_fields(self, tmp_path: Path) -> None:
         config_file = tmp_path / "config.yaml"
-        config_file.write_text(yaml.dump({
-            "check_interval_seconds": 120,
-            "watch_sites": ["https://example.com"],
-        }))
+        config_file.write_text(
+            yaml.dump(
+                {
+                    "check_interval_seconds": 120,
+                    "watch_sites": ["https://example.com"],
+                }
+            )
+        )
         config = Config.load(config_file)
         assert config.check_interval_seconds == 120
         assert config.watch_sites == ["https://example.com"]

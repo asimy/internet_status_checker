@@ -37,8 +37,9 @@ class TestSiteDegradationNotifications:
         notifier.process_result(result, site_outliers={"https://example.com": True})
         mock_notify.assert_called()
         call_kwargs = mock_notify.call_args
-        assert "example.com" in call_kwargs.kwargs.get("message", "") or \
-               "example.com" in (call_kwargs.args[2] if len(call_kwargs.args) > 2 else "")
+        assert "example.com" in call_kwargs.kwargs.get("message", "") or "example.com" in (
+            call_kwargs.args[2] if len(call_kwargs.args) > 2 else ""
+        )
 
     @patch("notifier.rumps.notification")
     def test_no_notification_when_site_normal(self, mock_notify: MagicMock) -> None:
@@ -93,29 +94,37 @@ class TestSiteDegradationNotifications:
         notifier = Notifier(config)
         # First: site is degraded
         degraded_result = CheckResult(
-            connected=True, latency_ms=25.0, speed_mbps=50.0,
-            site_results=[SiteCheckResult(
-                url="https://example.com", response_time_ms=500.0,
-                status_code=200, dns_time_ms=10.0,
-            )],
+            connected=True,
+            latency_ms=25.0,
+            speed_mbps=50.0,
+            site_results=[
+                SiteCheckResult(
+                    url="https://example.com",
+                    response_time_ms=500.0,
+                    status_code=200,
+                    dns_time_ms=10.0,
+                )
+            ],
         )
-        notifier.process_result(
-            degraded_result, site_outliers={"https://example.com": True}
-        )
+        notifier.process_result(degraded_result, site_outliers={"https://example.com": True})
         mock_notify.reset_mock()
         # Manually reset debounce for testing recovery
         notifier.state.last_site_degraded_notify.clear()
         # Now: site recovers
         normal_result = CheckResult(
-            connected=True, latency_ms=25.0, speed_mbps=50.0,
-            site_results=[SiteCheckResult(
-                url="https://example.com", response_time_ms=100.0,
-                status_code=200, dns_time_ms=10.0,
-            )],
+            connected=True,
+            latency_ms=25.0,
+            speed_mbps=50.0,
+            site_results=[
+                SiteCheckResult(
+                    url="https://example.com",
+                    response_time_ms=100.0,
+                    status_code=200,
+                    dns_time_ms=10.0,
+                )
+            ],
         )
-        notifier.process_result(
-            normal_result, site_outliers={"https://example.com": False}
-        )
+        notifier.process_result(normal_result, site_outliers={"https://example.com": False})
         # Should notify recovery
         called_titles = [
             call.kwargs.get("title", call.args[0] if call.args else "")
