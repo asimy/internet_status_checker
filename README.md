@@ -211,22 +211,23 @@ The release will appear on the [Releases](https://github.com/asimy/internet_stat
 
 ## Development
 
+A Makefile wraps common tasks. Run `make help` for a full list.
+
 ```bash
-# Install dependencies (including dev tools)
-uv sync
-
-# Run the app
-uv run main.py
-
-# Run tests
-uv run pytest
-
-# Lint
-uv run ruff check .
-
-# Format
-uv run ruff format .
+make install           # Install dependencies
+make run               # Run the menu bar app
+make test              # Run tests
+make lint              # Run linter
+make format            # Format code
+make check             # Run lint and tests
+make build             # Build standalone .app bundle
+make build-zip         # Build and zip for distribution
+make install-app       # Build and copy to /Applications
+make dashboard         # Launch the interactive dashboard
+make clean             # Remove build artifacts
 ```
+
+All targets use `uv` underneath, so you can also call `uv run ...` directly if you prefer.
 
 ## License
 
