@@ -70,19 +70,25 @@ test_hosts:
   - 8.8.8.8                    # Google DNS
   - 1.1.1.1                    # Cloudflare DNS
 
+# Cloudflare's speed test endpoint (1MB file)
 test_file_url: "https://speed.cloudflare.com/__down?bytes=1000000"
 
-ping_count: 3                  # Pings per check (for packet loss)
+# Number of pings per check (for packet loss measurement)
+ping_count: 3
 
 # Sites to monitor for response time degradation
-watch_sites:
-  - https://github.com
-  - https://example.com
+# watch_sites:
+#   - https://github.com
+#   - https://example.com
 
-baseline_threshold_sigma: 2.0  # Flag response times beyond N std deviations
-baseline_min_samples: 20       # Samples needed before computing a baseline
+# Baseline outlier detection: flag response times beyond N standard deviations
+baseline_threshold_sigma: 2.0
 
-# db_path: /path/to/custom/history.db  # Defaults to ~/.local/share/internet_status_checker/history.db
+# Minimum samples required before computing a baseline
+baseline_min_samples: 20
+
+# Database path (defaults to ~/.local/share/internet_status_checker/history.db)
+# db_path: /path/to/custom/history.db
 ```
 
 ### Configuration Options
