@@ -178,19 +178,36 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/net.koansolutions.intern
 
 ## Building the App Bundle
 
-To build a standalone `.app` bundle for distribution:
+To build a standalone `.app` bundle locally:
 
 ```bash
-# Install build dependencies
 uv sync
-
-# Build the app
 uv run pyinstaller InternetStatusChecker.spec --noconfirm
-
 # The app will be in dist/Internet Status Checker.app
 ```
 
-The resulting app includes all dependencies. You can copy it to `/Applications` or distribute it as a zip file.
+You can copy it to `/Applications` or distribute it as a zip file.
+
+## Releasing
+
+A GitHub Actions workflow automates building and publishing releases. To create a release:
+
+1. Update the version in `pyproject.toml`
+2. Commit the change
+3. Tag and push:
+   ```bash
+   git tag v1.1.0
+   git push origin main --tags
+   ```
+
+The workflow (`.github/workflows/release.yml`) will:
+
+1. Run lint and tests on a macOS runner
+2. Build the `.app` bundle with PyInstaller (version injected from the tag)
+3. Zip the bundle as `InternetStatusChecker-<version>-macos.zip`
+4. Create a GitHub Release with auto-generated release notes and the zip attached
+
+The release will appear on the [Releases](https://github.com/asimy/internet_status_checker/releases) page with the built artifact ready for download.
 
 ## Development
 
