@@ -1,6 +1,6 @@
 # Internet Status Checker
 
-A macOS menu bar application that monitors internet connectivity and speed with configurable thresholds and native notifications.
+A macOS menu bar application that monitors internet connectivity, speed, and site-specific response times with configurable thresholds, adaptive baseline detection, and native notifications. Stores history in SQLite and includes a dashboard for visualizing temporal patterns.
 
 ## Features
 
@@ -8,11 +8,15 @@ A macOS menu bar application that monitors internet connectivity and speed with 
   - 🟢 Green: Connected and healthy
   - 🟡 Yellow: Degraded (slow speed or high latency)
   - 🔴 Red: Disconnected
-- **Connectivity monitoring** - Pings multiple reliable hosts (Google DNS, Cloudflare)
+- **Connectivity monitoring** - Pings multiple reliable hosts with packet loss measurement
 - **Speed measurement** - Measures download throughput using Cloudflare's speed test CDN
-- **Native notifications** - Alerts when connection drops, restores, or degrades
-- **Configurable thresholds** - Set your own speed and latency thresholds
-- **Lightweight** - Minimal resource usage with configurable check intervals
+- **DNS resolution timing** - Tracks how long DNS lookups take
+- **Site-specific monitoring** - Tracks response times for a configurable list of URLs
+- **Adaptive baselines** - Learns normal response times per site and alerts on statistical outliers (mean + N*stddev from healthy samples)
+- **Native notifications** - Alerts for disconnect/reconnect, slow speed, high latency, packet loss, site degradation, and site recovery, all with debouncing
+- **SQLite history** - Stores all check results for trend analysis
+- **Interactive dashboard** - Marimo notebook with time series, per-site response charts, baseline threshold lines, and day-of-week/hour-of-day degradation heatmaps
+- **Configurable** - Thresholds, check intervals, watched sites, baseline sensitivity, and database location
 
 ## Requirements
 
@@ -67,6 +71,18 @@ test_hosts:
   - 1.1.1.1                    # Cloudflare DNS
 
 test_file_url: "https://speed.cloudflare.com/__down?bytes=1000000"
+
+ping_count: 3                  # Pings per check (for packet loss)
+
+# Sites to monitor for response time degradation
+watch_sites:
+  - https://github.com
+  - https://example.com
+
+baseline_threshold_sigma: 2.0  # Flag response times beyond N std deviations
+baseline_min_samples: 20       # Samples needed before computing a baseline
+
+# db_path: /path/to/custom/history.db  # Defaults to ~/.local/share/internet_status_checker/history.db
 ```
 
 ### Configuration Options
@@ -78,6 +94,11 @@ test_file_url: "https://speed.cloudflare.com/__down?bytes=1000000"
 | `latency_threshold_ms` | Maximum acceptable ping latency | 100 |
 | `test_hosts` | Hosts to ping for connectivity check | 8.8.8.8, 1.1.1.1 |
 | `test_file_url` | URL for download speed test | Cloudflare 1MB test file |
+| `ping_count` | Number of pings per check (for packet loss) | 3 |
+| `watch_sites` | URLs to monitor for response time degradation | [] |
+| `baseline_threshold_sigma` | Standard deviations above mean to flag as outlier | 2.0 |
+| `baseline_min_samples` | Minimum healthy samples before computing a baseline | 20 |
+| `db_path` | Path to SQLite history database | ~/.local/share/internet_status_checker/history.db |
 
 ## Usage
 
@@ -86,9 +107,29 @@ Once running, the app appears in your menu bar. Click the icon to see:
 - Current connection status
 - Download speed (Mbps)
 - Latency (ms)
+- Packet loss (%)
+- DNS resolution time (ms)
+- Per-site response times (if `watch_sites` configured)
 - **Check Now** - Trigger an immediate check
 - **Open Config** - Edit the configuration file
 - **Quit** - Exit the application
+
+## Dashboard
+
+An interactive dashboard is available for analyzing historical data. It requires additional dependencies:
+
+```bash
+uv sync --group dashboard
+uv run marimo edit dashboard.py
+```
+
+The dashboard shows:
+
+- **Latency, speed, and packet loss** over time
+- **DNS resolution time** trends
+- **Per-site response times** with baseline mean and threshold lines
+- **Degradation heatmap** by hour of day and day of week (overall and per-site)
+- **Current baselines** table
 
 ## Running at Login
 
@@ -149,7 +190,7 @@ uv run pyinstaller InternetStatusChecker.spec --noconfirm
 # The app will be in dist/Internet Status Checker.app
 ```
 
-The resulting app is about 26MB and includes all dependencies. You can copy it to `/Applications` or distribute it as a zip file.
+The resulting app includes all dependencies. You can copy it to `/Applications` or distribute it as a zip file.
 
 ## Development
 
@@ -159,6 +200,9 @@ uv sync
 
 # Run the app
 uv run main.py
+
+# Run tests
+uv run pytest
 
 # Lint
 uv run ruff check .
