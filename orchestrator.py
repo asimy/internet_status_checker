@@ -30,12 +30,10 @@ class CheckOrchestrator:
             return "down"
 
         is_slow = (
-            result.speed_mbps is not None
-            and result.speed_mbps < self.config.speed_threshold_mbps
+            result.speed_mbps is not None and result.speed_mbps < self.config.speed_threshold_mbps
         )
         is_laggy = (
-            result.latency_ms is not None
-            and result.latency_ms > self.config.latency_threshold_ms
+            result.latency_ms is not None and result.latency_ms > self.config.latency_threshold_ms
         )
         if is_slow or is_laggy:
             return "degraded"

@@ -75,9 +75,7 @@ def ping_host_extended(
 
         # Parse average latency from summary line:
         # "round-trip min/avg/max/stddev = 11.8/12.4/13.1/0.5 ms"
-        avg_match = re.search(
-            r"round-trip\s+min/avg/max/stddev\s*=\s*[\d.]+/([\d.]+)/", stdout
-        )
+        avg_match = re.search(r"round-trip\s+min/avg/max/stddev\s*=\s*[\d.]+/([\d.]+)/", stdout)
         avg_latency = float(avg_match.group(1)) if avg_match else None
 
         return avg_latency, loss
@@ -174,14 +172,10 @@ def measure_download_speed(url: str, timeout: int = 30) -> float | None:
 
 def run_check(config: Config) -> CheckResult:
     """Run a full network check and return results."""
-    connected, latency, loss = check_connectivity_extended(
-        config.test_hosts, config.ping_count
-    )
+    connected, latency, loss = check_connectivity_extended(config.test_hosts, config.ping_count)
 
     if not connected:
-        return CheckResult(
-            connected=False, error="No connectivity to test hosts"
-        )
+        return CheckResult(connected=False, error="No connectivity to test hosts")
 
     speed = measure_download_speed(config.test_file_url)
 
