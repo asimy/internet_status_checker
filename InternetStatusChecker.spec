@@ -4,10 +4,15 @@
 import sys
 from pathlib import Path
 
+import os
+
 block_cipher = None
 
 # Get the project root
 project_root = Path(SPECPATH)
+
+# Version from environment (set by CI from git tag) or fallback
+version = os.environ.get("APP_VERSION", "1.0.0")
 
 a = Analysis(
     ["main.py"],
@@ -22,6 +27,9 @@ a = Analysis(
         "checker",
         "config",
         "notifier",
+        "history",
+        "baseline",
+        "orchestrator",
     ],
     hookspath=[],
     hooksconfig={},
@@ -73,8 +81,8 @@ app = BUNDLE(
         "CFBundleName": "Internet Status Checker",
         "CFBundleDisplayName": "Internet Status Checker",
         "CFBundleIdentifier": "net.koansolutions.internetstatuschecker",
-        "CFBundleVersion": "1.0.0",
-        "CFBundleShortVersionString": "1.0.0",
+        "CFBundleVersion": version,
+        "CFBundleShortVersionString": version,
         "LSUIElement": True,  # Hide from Dock (menu bar app)
         "NSHighResolutionCapable": True,
         "LSMinimumSystemVersion": "10.10",
